@@ -154,7 +154,7 @@ const AIChatWidget = () => {
         </button>
         
         {!isOpen && (
-          <span className="absolute right-20 top-1/2 -translate-y-1/2 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 px-4 py-2 rounded-xl text-sm font-medium shadow-xl opacity-0 peer-hover:opacity-100 transition-all duration-300 whitespace-nowrap border border-slate-100 dark:border-slate-700 pointer-events-none translate-x-2 peer-hover:translate-x-0">
+          <span className="absolute right-20 top-1/2 -translate-y-1/2 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 px-4 py-2 rounded-xl text-sm font-medium shadow-xl opacity-0 [@media(hover:hover)]:peer-hover:opacity-100 transition-all duration-300 whitespace-nowrap border border-slate-100 dark:border-slate-700 pointer-events-none translate-x-2 [@media(hover:hover)]:peer-hover:translate-x-0">
             {t('chat.tooltip')}
             <div className="absolute right-[-5px] top-1/2 -translate-y-1/2 w-2.5 h-2.5 bg-white dark:bg-slate-800 border-t border-r border-slate-100 dark:border-slate-700 rotate-45"></div>
           </span>

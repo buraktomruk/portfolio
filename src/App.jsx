@@ -45,6 +45,8 @@ const App = () => {
       document.documentElement.classList.remove('dark');
       localStorage.setItem('theme', 'light');
     }
+    // iOS Safari tints the top bar from this meta tag; keep it in sync with the page background.
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', darkMode ? '#0f172a' : '#f8fafc');
   }, [darkMode]);
 
   const toggleDarkMode = () => {
