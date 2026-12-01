@@ -90,8 +90,15 @@ export default async (req) => {
     return jsonResponse(413, { error: 'Request Entity Too Large' });
   }
 
+  let body;
   try {
-    const validation = validateChatRequest(JSON.parse(rawBody));
+    body = JSON.parse(rawBody);
+  } catch {
+    return jsonResponse(400, { error: 'Invalid Request' });
+  }
+
+  try {
+    const validation = validateChatRequest(body);
     if (!validation.ok) {
       return jsonResponse(400, { error: 'Invalid Configuration' });
     }
@@ -127,7 +134,6 @@ export default async (req) => {
     return jsonResponse(200, data);
   } catch (error) {
     console.error('[AI Proxy Critical Failure]:', error);
-    // Fail Closed on Parse Errors
     return jsonResponse(500, { error: 'Infrastructure Error' });
   }
 };
