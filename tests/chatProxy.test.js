@@ -94,3 +94,36 @@ test('chat sends the server prompt and only the validated visitor prompt upstrea
     else process.env.GEMINI_API_KEY = previousKey;
   }
 });
+
+test('chat rejects malformed JSON without upstream access or critical logging', async (t) => {
+  const upstream = t.mock.method(globalThis, 'fetch', async () => {
+    throw new Error('Unexpected upstream request');
+  });
+  const log = t.mock.method(console, 'error', () => {});
+  for (const body of ['{', '{"prompt":}', 'not-json']) {
+    const response = await chatHandler(makeRequest({ body }));
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), { error: 'Invalid Request' });
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+  }
+  assert.equal(upstream.mock.callCount(), 0);
+  assert.equal(log.mock.callCount(), 0);
+});
+
+test('chat keeps upstream JSON parse failures as infrastructure errors', async (t) => {
+  const previousKey = process.env.GEMINI_API_KEY;
+  process.env.GEMINI_API_KEY = 'AIzaServerKey';
+  t.mock.method(globalThis, 'fetch', async () => ({
+    ok: true,
+    json: async () => { throw new SyntaxError('Malformed upstream JSON'); },
+  }));
+  t.mock.method(console, 'error', () => {});
+  try {
+    const response = await chatHandler(makeRequest({ body: JSON.stringify({ prompt: 'Hello' }) }));
+    assert.equal(response.status, 500);
+    assert.deepEqual(await response.json(), { error: 'Infrastructure Error' });
+  } finally {
+    if (previousKey === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = previousKey;
+  }
+});
