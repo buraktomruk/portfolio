@@ -2,6 +2,7 @@ export const GITHUB_STATS_ENDPOINT = "/.netlify/functions/github-stats";
 export const GITHUB_STATS_SOURCE = "github";
 export const GITHUB_STATS_TIMEOUT_MS = 12000;
 export const DEFAULT_GITHUB_USERNAME = "buraktomruk";
+export const PRODUCT_SHOWCASE_URL = "https://github.com/buraktomruk/product-showcase";
 export const GITHUB_STATS_RATE_LIMIT_WINDOW_SECONDS = 60;
 export const GITHUB_STATS_RATE_LIMIT_MAX_REQUESTS = 20;
 export const GITHUB_STATS_FRESH_TTL_SECONDS = 300;
