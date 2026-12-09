@@ -5,9 +5,13 @@
 // genuinely different maturities and must not share one label.
 // `demoUrl` and `repoUrl` must be either a known safe absolute URL or
 // explicitly `null` when no safe URL is available — never a placeholder.
+export const PRODUCT_CASE_STUDY_BASE_URL = "https://github.com/buraktomruk/product-showcase/blob/main/products/";
+
 export const featuredWorkItems = [
   {
     id: "magnetmiles",
+    caseStudyUrl: PRODUCT_CASE_STUDY_BASE_URL + "magnetmiles.md",
+    screenshotSrc: "/project-showcase/magnetmiles-board.jpg",
     title: "MagnetMiles",
     statusKey: "publicWebMvp",
     ctaKey: "projects.ctaLiveApp",
@@ -20,6 +24,8 @@ export const featuredWorkItems = [
   },
   {
     id: "subtrackerrr",
+    caseStudyUrl: PRODUCT_CASE_STUDY_BASE_URL + "subtrackerrr.md",
+    screenshotSrc: "/project-showcase/subtracker-landing.jpg",
     title: "SubTracker",
     statusKey: "privateBeta",
     ctaKey: "projects.ctaApp",
@@ -32,6 +38,8 @@ export const featuredWorkItems = [
   },
   {
     id: "fitvalue",
+    caseStudyUrl: PRODUCT_CASE_STUDY_BASE_URL + "fitvalue.md",
+    screenshotSrc: "/project-showcase/fitvalue-landing.jpg",
     title: "FitValue",
     statusKey: "webMvp",
     ctaKey: "projects.ctaLiveApp",
@@ -49,6 +57,7 @@ export const featuredWorkItems = [
 export const secondaryWorkItems = [
   {
     id: "applytrackly",
+    caseStudyUrl: PRODUCT_CASE_STUDY_BASE_URL + "applytrackly.md",
     title: "ApplyTrackly",
     statusKey: "privateBuild",
     accent: "indigo",
@@ -57,6 +66,8 @@ export const secondaryWorkItems = [
   },
   {
     id: "outthere",
+    caseStudyUrl: PRODUCT_CASE_STUDY_BASE_URL + "outthere.md",
+    screenshotSrc: "/project-showcase/outthere-planner.jpg",
     title: "OutThere",
     statusKey: "preBeta",
     ctaKey: "projects.ctaPreview",

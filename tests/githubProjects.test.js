@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import {
@@ -51,7 +51,7 @@ test('parseGithubPinnedRepos parses correctly', () => {
 test('resolveGithubPinnedRepos falls back to curated defaults', () => {
   assert.deepStrictEqual(
     resolveGithubPinnedRepos(''),
-    ['portfolio', 'react-initializer', 'rgb-lidar-based-scene-flow'],
+    ['portfolio', 'product-showcase', 'react-initializer', 'rgb-lidar-based-scene-flow'],
   );
 });
 
@@ -496,5 +496,36 @@ test('portfolio contains only the five selected products', async () => {
   for (const lang of ['en', 'de']) {
     const projects = loadLocale(lang).projects;
     assert.ok(!projects.caseStudies.coefpulse && !projects.githubFallback.coefpulse);
+  }
+});
+
+test('featured products link to their case study and screenshots exist in public/', async () => {
+  const { featuredWorkItems, secondaryWorkItems, PRODUCT_CASE_STUDY_BASE_URL } = await import('../src/data/featuredWork.js');
+  const publicDir = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'public');
+  for (const item of [...featuredWorkItems, ...secondaryWorkItems]) {
+    assert.ok(
+      typeof item.caseStudyUrl === 'string' && item.caseStudyUrl.startsWith(PRODUCT_CASE_STUDY_BASE_URL),
+      `${item.id} must link to its case study`,
+    );
+    assert.ok(new URL(item.caseStudyUrl).protocol === 'https:', `${item.id} case study must use https`);
+    if (item.screenshotSrc) {
+      assert.ok(
+        existsSync(resolve(publicDir, item.screenshotSrc.replace(/^\//, ''))),
+        `${item.id} screenshot is missing from public/`,
+      );
+    }
+  }
+});
+
+test('broken legacy screenshots are not shipped', () => {
+  const publicDir = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'public');
+  assert.ok(!existsSync(resolve(publicDir, 'project-previews/subtrackerrr-real.png')));
+  assert.ok(!existsSync(resolve(publicDir, 'project-previews/ritualgymtracker-real.png')));
+});
+
+test('case study CTA copy exists in EN and DE', () => {
+  for (const lang of ['en', 'de']) {
+    const value = loadLocale(lang).projects.caseStudyCta;
+    assert.ok(typeof value === 'string' && value.trim().length > 0, `projects.caseStudyCta missing in ${lang}`);
   }
 });

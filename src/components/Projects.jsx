@@ -17,6 +17,7 @@ import {
   isGithubActivityEnvelope,
   isGithubProjectsEnvelope,
   isGithubStatsEnvelope,
+  GITHUB_PROJECTS_MAX_DISPLAY,
   PRODUCT_SHOWCASE_URL,
 } from '../shared/githubStats.js';
 
@@ -110,7 +111,20 @@ function ShowcaseCard({ item, t }) {
     <article className="group relative flex flex-col overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white/90 shadow-[0_24px_80px_-48px_rgba(15,23,42,0.24)] transition-all duration-300 hover:-translate-y-0.5 hover:border-slate-300 dark:border-white/10 dark:bg-slate-900/55 dark:shadow-[0_24px_80px_-48px_rgba(15,23,42,0.95)] dark:hover:border-white/20">
       <div className={`pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r ${accentStyles.topLine}`} />
       <div className={`pointer-events-none absolute inset-0 bg-gradient-to-br opacity-50 ${accentStyles.card}`} />
-      <div className="pointer-events-none absolute inset-x-6 bottom-0 h-px bg-slate-200/70 dark:bg-white/5" />
+
+      {item.screenshotSrc && (
+        <div className="relative z-10 aspect-[16/10] overflow-hidden border-b border-slate-200/80 bg-slate-100 dark:border-white/10 dark:bg-slate-950">
+          <img
+            src={item.screenshotSrc}
+            alt={`${item.title} screenshot`}
+            width="1280"
+            height="800"
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover object-top"
+          />
+        </div>
+      )}
 
       <div className="relative z-10 flex flex-1 flex-col p-6 sm:p-7">
         <div className="flex items-start justify-between gap-4">
@@ -122,7 +136,7 @@ function ShowcaseCard({ item, t }) {
             <span aria-hidden="true" />
           )}
           {item.logoSrc && (
-            <div className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-[1.35rem] ring-1 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.35)] dark:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.95)] ${item.logoTileClass || 'bg-slate-100 dark:bg-slate-950/80'} ${accentStyles.logoRing}`}>
+            <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-[1.2rem] ring-1 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.35)] dark:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.95)] ${item.logoTileClass || 'bg-slate-100 dark:bg-slate-950/80'} ${accentStyles.logoRing}`}>
               <img
                 src={item.logoSrc}
                 alt={`${item.title} logo`}
@@ -140,7 +154,7 @@ function ShowcaseCard({ item, t }) {
         </div>
 
         {summary && (
-          <p className="mt-4 max-w-[34ch] text-sm leading-6 text-slate-600 dark:text-slate-300">
+          <p className="mt-4 max-w-[38ch] text-sm leading-6 text-slate-600 dark:text-slate-300">
             {summary}
           </p>
         )}
@@ -158,7 +172,7 @@ function ShowcaseCard({ item, t }) {
           </div>
         )}
 
-        <div className="mt-auto flex items-end justify-between gap-4 border-t border-slate-200/80 pt-6 dark:border-white/5">
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-t border-slate-200/80 pt-6 dark:border-white/5">
           <div className="min-w-0">
             {readinessNote && (
               <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
@@ -166,19 +180,30 @@ function ShowcaseCard({ item, t }) {
               </p>
             )}
           </div>
-          {item.demoUrl && (
-            <a
-              href={item.demoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`group/link inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50/90 px-3 py-2 text-[11px] font-semibold text-slate-600 transition-colors dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300 ${accentStyles.hoverText}`}
-            >
-              <span className={`border-b border-dashed border-slate-400 pb-px transition-colors dark:border-slate-600 ${accentStyles.hoverBorder}`}>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            {item.caseStudyUrl && (
+              <a
+                href={item.caseStudyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[11px] font-semibold text-slate-600 transition-colors dark:text-slate-300 ${accentStyles.hoverText}`}
+              >
+                {t('projects.caseStudyCta')}
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            )}
+            {item.demoUrl && (
+              <a
+                href={item.demoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`group/link inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50/90 px-3 py-2 text-[11px] font-semibold text-slate-700 transition-colors dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-200 ${accentStyles.hoverText}`}
+              >
                 {t(item.ctaKey || 'projects.previewBuild')}
-              </span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-          )}
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            )}
+          </div>
         </div>
       </div>
     </article>
@@ -214,16 +239,14 @@ function SecondaryWorkRow({ item, t }) {
           <p className="mt-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">{readinessNote}</p>
         )}
       </div>
-      {item.demoUrl && (
+      {item.caseStudyUrl && (
         <a
-          href={item.demoUrl}
+          href={item.caseStudyUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className={`group/link mt-0.5 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50/90 px-3 py-2 text-[11px] font-semibold text-slate-600 transition-colors dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300 ${accentStyles.hoverText}`}
+          className={`mt-0.5 inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-[11px] font-semibold text-slate-600 transition-colors dark:text-slate-300 ${accentStyles.hoverText}`}
         >
-          <span className={`border-b border-dashed border-slate-400 pb-px transition-colors dark:border-slate-600 ${accentStyles.hoverBorder}`}>
-            {t(item.ctaKey || 'projects.previewBuild')}
-          </span>
+          {t('projects.caseStudyCta')}
           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
         </a>
       )}
@@ -268,7 +291,7 @@ function SectionHeader({
 function GithubSignal({ t, statsState, activityState, projectsState, profileUrl }) {
   const stats = statsState.response?.data;
   const activity = activityState.response?.data;
-  const repoItems = projectsState.response?.data?.slice(0, 3) || [];
+  const repoItems = projectsState.response?.data?.slice(0, GITHUB_PROJECTS_MAX_DISPLAY) || [];
 
   const isActivityLoading = activityState.status === 'loading';
   const isRepoLoading = projectsState.status === 'loading' && repoItems.length === 0;
@@ -390,11 +413,11 @@ function GithubSignal({ t, statsState, activityState, projectsState, profileUrl 
             {isRepoLoading ? (
               <div className="space-y-2">
                 {[...Array(3)].map((_, i) => (
-                  <div key={i} className="h-12 w-full animate-pulse rounded-md bg-slate-200/80 dark:bg-white/5" />
+                  <div key={i} className="h-14 w-full animate-pulse rounded-md bg-slate-200/80 dark:bg-white/5" />
                 ))}
               </div>
             ) : hasLiveRepos ? (
-              <ul className="space-y-2">
+              <ul className="space-y-1">
                 {repoItems.map((project) => {
                   const languageColorClass = project.language
                     ? (LANGUAGE_COLORS[project.language] || 'text-slate-500')
@@ -405,13 +428,18 @@ function GithubSignal({ t, statsState, activityState, projectsState, profileUrl 
                         href={project.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group flex items-start justify-between gap-3 rounded-lg px-2 py-1.5 -mx-2 transition-colors hover:bg-slate-50 dark:hover:bg-white/[0.03]"
+                        className="group -mx-2 flex items-start justify-between gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-slate-50 dark:hover:bg-white/[0.03]"
                       >
                         <div className="min-w-0">
                           <p className="truncate text-[13px] font-semibold text-slate-900 dark:text-slate-100">
                             {project.name}
                           </p>
-                          <div className="mt-1 flex items-center gap-3 text-[10px] text-slate-500 dark:text-slate-500">
+                          {project.description && (
+                            <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+                              {project.description}
+                            </p>
+                          )}
+                          <div className="mt-1.5 flex items-center gap-3 text-[10px] text-slate-500 dark:text-slate-500">
                             {project.language && (
                               <span className="flex items-center gap-1">
                                 <Circle className={`h-2 w-2 fill-current ${languageColorClass}`} aria-hidden="true" />
@@ -424,7 +452,7 @@ function GithubSignal({ t, statsState, activityState, projectsState, profileUrl 
                             </span>
                           </div>
                         </div>
-                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-colors group-hover:text-slate-900 dark:group-hover:text-white" aria-hidden="true" />
+                        <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400 transition-colors group-hover:text-slate-900 dark:group-hover:text-white" aria-hidden="true" />
                       </a>
                     </li>
                   );
@@ -460,7 +488,10 @@ function GithubSignal({ t, statsState, activityState, projectsState, profileUrl 
       </div>
 
       {signalMetrics.length > 0 && (
-        <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-3 lg:grid-cols-5 dark:border-white/5 dark:bg-white/5">
+        <dl
+          style={{ '--metric-cols': Math.min(signalMetrics.length, 5) }}
+          className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-[repeat(var(--metric-cols),minmax(0,1fr))] dark:border-white/5 dark:bg-white/5"
+        >
           {signalMetrics.map((metric) => (
             <div key={metric.key} className="bg-white/90 px-3 py-2.5 dark:bg-[#07101f]">
               <dt className="text-[8px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-500">
@@ -473,7 +504,7 @@ function GithubSignal({ t, statsState, activityState, projectsState, profileUrl 
       )}
 
       {/* Footer row */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
         <p className="text-[11px] text-slate-500 dark:text-slate-500">
           {showActivityFallback
             ? t('projects.githubFallbackNote')
@@ -481,31 +512,30 @@ function GithubSignal({ t, statsState, activityState, projectsState, profileUrl 
             ? t('projects.githubCachedNote')
             : t('projects.githubLiveNote')}
         </p>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <a
-            href={PRODUCT_SHOWCASE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500 transition-colors hover:text-cyan-700 dark:hover:text-cyan-400"
-          >
-            {t('projects.githubOpenShowcase')}
-            <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-          </a>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <a
             href={profileUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500 transition-colors hover:text-cyan-700 dark:hover:text-cyan-400"
+            className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 transition-colors hover:text-slate-950 dark:hover:text-white"
           >
             {t('projects.githubOpenProfile')}
             <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+          </a>
+          <a
+            href={PRODUCT_SHOWCASE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-4 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-cyan-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 dark:bg-white dark:text-slate-950 dark:hover:bg-cyan-300"
+          >
+            {t('projects.githubOpenShowcase')}
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
         </div>
       </div>
     </div>
   );
 }
-
 
 
 export default function Projects() {

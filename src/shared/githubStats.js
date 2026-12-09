@@ -16,6 +16,7 @@ export const GITHUB_ACTIVITY_WINDOW_DAYS = 28;
 export const GITHUB_ACTIVITY_RECENT_DAYS = 30;
 export const DEFAULT_GITHUB_PINNED_REPOS = [
   "portfolio",
+  "product-showcase",
   "react-initializer",
   "rgb-lidar-based-scene-flow",
 ];
