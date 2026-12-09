@@ -157,7 +157,7 @@ Notes:
 
 This project can be deployed to various platforms:
 
-- **Live sites**: https://buraktomruk.com and https://buraktomruk.dev
+- **Live site**: https://buraktomruk.com
 
 ### Netlify
 1. Connect your GitHub repository to Netlify
