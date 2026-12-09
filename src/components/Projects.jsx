@@ -17,6 +17,7 @@ import {
   isGithubActivityEnvelope,
   isGithubProjectsEnvelope,
   isGithubStatsEnvelope,
+  PRODUCT_SHOWCASE_URL,
 } from '../shared/githubStats.js';
 
 const LANGUAGE_COLORS = {
@@ -480,15 +481,26 @@ function GithubSignal({ t, statsState, activityState, projectsState, profileUrl 
             ? t('projects.githubCachedNote')
             : t('projects.githubLiveNote')}
         </p>
-        <a
-          href={profileUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500 transition-colors hover:text-cyan-700 dark:hover:text-cyan-400"
-        >
-          {t('projects.githubOpenProfile')}
-          <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-        </a>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <a
+            href={PRODUCT_SHOWCASE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500 transition-colors hover:text-cyan-700 dark:hover:text-cyan-400"
+          >
+            {t('projects.githubOpenShowcase')}
+            <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+          </a>
+          <a
+            href={profileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500 transition-colors hover:text-cyan-700 dark:hover:text-cyan-400"
+          >
+            {t('projects.githubOpenProfile')}
+            <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+          </a>
+        </div>
       </div>
     </div>
   );
