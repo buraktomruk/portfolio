@@ -150,7 +150,9 @@ Notes:
 - `GITHUB_USERNAME` falls back to `buraktomruk` if omitted or left as a placeholder value.
 - `GITHUB_TOKEN` is optional but recommended in production to improve GitHub API rate limits and enable authenticated contribution totals.
 - `GITHUB_PINNED_REPOS` is optional and accepts comma-separated repo names, such as `portfolio,react-initializer`.
-- `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are optional and used only by the GitHub functions (cache and per-IP rate limiting; the limiter fails open if Redis is unavailable). The AI chat (`/api/chat`) needs `GEMINI_API_KEY` and is rate limited by Netlify's native function rate limit (10 requests/60s per IP), declared in `netlify/functions/chat.js`. Verify it is active in the Netlify dashboard after deploy.
+- `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are optional for the GitHub functions (cache and per-IP rate limiting; the limiter fails open if Redis is unavailable). The AI chat (`/api/chat`) also uses them as its durable global daily budget counter.
+- AI chat is off by default. It runs only when `AI_CHAT_ENABLED=true`, `GEMINI_API_KEY` is set, `CHAT_DAILY_REQUEST_LIMIT` is a positive integer (the global cap on Gemini calls per UTC day), and the Upstash variables are configured. Any missing setting, or an exhausted daily budget, returns `503 AI Chat Unavailable`, and the widget shows a contact message instead of calling Gemini.
+- Chat is also rate limited per IP by Netlify's native function rate limit (10 requests/60s), declared in `netlify/functions/chat.js`. Verify it is active in the Netlify dashboard after deploy.
 - `VITE_SENTRY_DSN` and `SENTRY_DSN` are optional. Invalid DSNs are ignored.
 
 ## Deployment
