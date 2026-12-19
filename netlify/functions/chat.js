@@ -57,19 +57,32 @@ export function resolveDailyChatLimit(env = process.env) {
 export function createChatBudgetRedis(env = process.env) {
   const url = hasValidHttpUrl(env.UPSTASH_REDIS_REST_URL) ? env.UPSTASH_REDIS_REST_URL : undefined;
   const token = resolveOptionalRedisToken(env.UPSTASH_REDIS_REST_TOKEN);
-  return url && token ? new Redis({ url, token }) : null;
+  // automaticDeserialization is off so the budget validator sees the raw
+  // storage result; the client would otherwise turn a numeric string into a number.
+  return url && token ? new Redis({ url, token, automaticDeserialization: false }) : null;
 }
 
 export function chatBudgetKey(now) {
   return `chat_budget:${now.toISOString().slice(0, 10)}`;
 }
 
+// Only a positive safe integer is a usable INCR result. Anything else (null,
+// numeric strings, fractions, NaN, Infinity, unsafe integers) is malformed.
+function isValidBudgetCount(count) {
+  return typeof count === 'number' && Number.isSafeInteger(count) && count > 0;
+}
+
 // INCR is atomic, so concurrent requests cannot overshoot the cap. Returns
-// true when this request is within the day's budget. Rejects if Redis fails.
+// true when this request is within the day's budget. Rejects if Redis fails
+// or returns a malformed counter, so the caller fails closed.
 export async function reserveDailyChatBudget(redis, limit, now) {
   const key = chatBudgetKey(now);
   const count = await redis.incr(key);
+  // Refresh the expiry before validating so a malformed key cannot persist without a TTL.
   await redis.expire(key, CHAT_BUDGET_TTL_SECONDS);
+  if (!isValidBudgetCount(count)) {
+    throw new Error('Malformed budget counter');
+  }
   return count <= limit;
 }
 
@@ -177,12 +190,14 @@ export default async (req) => {
       return unavailableResponse();
     }
 
+    // The key travels in a header, not the URL, so it cannot appear in
+    // provider-side or platform request logs that record URLs.
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
       {
         method: "POST",
         signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
         body: JSON.stringify({
           contents: [{ parts: [{ text: validation.prompt }] }],
           systemInstruction: { parts: [{ text: SERVER_SYSTEM_PROMPT }] },
@@ -192,16 +207,18 @@ export default async (req) => {
     );
 
     if (!response.ok) {
-      // Don't leak provider details; fail gracefully
-      const errBody = await response.text().catch(() => '');
-      console.error('[AI Proxy] Upstream error status:', response.status, 'body:', errBody.substring(0, 300));
+      // Log the status only: provider bodies are not needed to diagnose and
+      // may echo request content.
+      console.error('[AI Proxy] Upstream error status:', response.status);
       return jsonResponse(502, { error: 'AI Service Temporarily Unavailable' });
     }
 
     const data = await response.json();
     return jsonResponse(200, data);
   } catch (error) {
-    console.error('[AI Proxy Critical Failure]:', error);
+    // Log only the error class. Raw error objects can carry the request URL,
+    // and the key was previously in that URL.
+    console.error('[AI Proxy Critical Failure]:', error?.name ?? 'UnknownError');
     return jsonResponse(500, { error: 'Infrastructure Error' });
   }
 };

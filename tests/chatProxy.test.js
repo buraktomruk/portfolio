@@ -3,10 +3,23 @@ import { test } from 'node:test';
 import chatHandler, {
   MAX_BODY_BYTES,
   MAX_PROMPT_CHARS,
+  reserveDailyChatBudget,
   resolveChatApiKey,
   SERVER_SYSTEM_PROMPT,
   validateChatRequest,
 } from '../netlify/functions/chat.js';
+
+// Counter values Redis could hand back that are not a usable INCR result.
+const MALFORMED_COUNTS = [
+  ['null', null],
+  ['undefined', undefined],
+  ['zero', 0],
+  ['negative', -1],
+  ['fractional', 1.5],
+  ['numeric string', '2'],
+  ['non-numeric string', 'abc'],
+  ['unsafe integer', Number.MAX_SAFE_INTEGER + 2],
+];
 
 const UPSTASH_URL = 'https://budget.example.test';
 const GEMINI_PREFIX = 'https://generativelanguage.googleapis.com/';
@@ -68,29 +81,34 @@ function jsonResponse(status, body) {
 
 // Mocks both upstream providers. Upstash is exercised through its real REST
 // client; only the HTTP layer is replaced, and the counter store is in memory.
-function installUpstreamMocks(
-  t,
-  {
+// forcedCount, when present (even as undefined), replaces the INCR result.
+// geminiError, when present, is thrown by the Gemini fetch itself.
+function installUpstreamMocks(t, options = {}) {
+  const {
     gemini = {
       status: 200,
       json: async () => ({ candidates: [{ content: { parts: [{ text: 'Reply' }] } }] }),
+      text: async () => '',
     },
     redisStatus = 200,
     counts = new Map(),
-  } = {},
-) {
+    geminiError,
+  } = options;
+  const forcedCount = Object.hasOwn(options, 'forcedCount') ? { value: options.forcedCount } : null;
   const geminiBodies = [];
+  const geminiRequests = [];
   const redisCommands = [];
-  t.mock.method(globalThis, 'fetch', async (url, options) => {
+  t.mock.method(globalThis, 'fetch', async (url, fetchOptions) => {
     const target = String(url);
     if (target.startsWith(UPSTASH_URL)) {
       if (redisStatus !== 200) return jsonResponse(redisStatus, { error: 'budget store down' });
       // The Upstash client posts each command to /pipeline as [[name, ...args], ...]
       // and expects one {result} per command.
-      const results = JSON.parse(options.body).map(([name, key]) => {
+      const results = JSON.parse(fetchOptions.body).map(([name, key]) => {
         const command = String(name).toLowerCase();
         redisCommands.push({ command, key });
         if (command === 'incr') {
+          if (forcedCount) return { result: forcedCount.value };
           const next = (counts.get(key) ?? 0) + 1;
           counts.set(key, next);
           return { result: next };
@@ -101,17 +119,19 @@ function installUpstreamMocks(
       return jsonResponse(200, results);
     }
     if (target.startsWith(GEMINI_PREFIX)) {
-      geminiBodies.push(JSON.parse(options.body));
+      geminiRequests.push({ url: target, headers: fetchOptions.headers });
+      if (geminiError) throw geminiError;
+      geminiBodies.push(JSON.parse(fetchOptions.body));
       return {
         ok: gemini.status < 400,
         status: gemini.status,
         json: gemini.json,
-        text: async () => '',
+        text: gemini.text ?? (async () => ''),
       };
     }
     throw new Error(`Unexpected request to ${target}`);
   });
-  return { geminiBodies, redisCommands, counts };
+  return { geminiBodies, geminiRequests, redisCommands, counts };
 }
 
 test('chat request validation trims and caps prompts', () => {
@@ -316,4 +336,120 @@ test('AI chat budget is per UTC day and each request refreshes a 48 hour expiry'
   ]);
   const expiries = upstream.redisCommands.filter((c) => c.command === 'expire');
   assert.equal(expiries.length, 3);
+});
+
+test('budget reservation accepts a valid counter within and above the limit', async () => {
+  const at = new Date('2026-06-01T12:00:00Z');
+  const redisReturning = (value) => ({ incr: async () => value, expire: async () => 1 });
+  assert.equal(await reserveDailyChatBudget(redisReturning(1), 5, at), true);
+  assert.equal(await reserveDailyChatBudget(redisReturning(5), 5, at), true);
+  assert.equal(await reserveDailyChatBudget(redisReturning(6), 5, at), false);
+});
+
+const DIRECT_MALFORMED_COUNTS = [
+  ...MALFORMED_COUNTS,
+  ['NaN', Number.NaN],
+  ['Infinity', Number.POSITIVE_INFINITY],
+];
+for (const [label, value] of DIRECT_MALFORMED_COUNTS) {
+  test(`budget reservation rejects INCR result ${label} and still refreshes the expiry`, async () => {
+    let expiries = 0;
+    const redis = {
+      incr: async () => value,
+      expire: async () => {
+        expiries += 1;
+        return 1;
+      },
+    };
+    await assert.rejects(reserveDailyChatBudget(redis, 5, new Date('2026-06-01T12:00:00Z')), /malformed budget counter/i);
+    assert.equal(expiries, 1);
+  });
+}
+
+for (const [label, value] of MALFORMED_COUNTS) {
+  test(`AI chat fails closed with zero Gemini calls when the budget counter is: ${label}`, async (t) => {
+    setChatEnv(t, ENABLED_CHAT_ENV);
+    const upstream = installUpstreamMocks(t, { forcedCount: value });
+    const log = t.mock.method(console, 'error', () => {});
+
+    const response = await chatHandler(chatRequest());
+
+    assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), { error: 'AI Chat Unavailable' });
+    assert.equal(upstream.geminiBodies.length, 0);
+    assert.equal(log.mock.callCount(), 1);
+  });
+}
+
+test('AI chat permits a valid counter within the daily budget', async (t) => {
+  setChatEnv(t, { ...ENABLED_CHAT_ENV, CHAT_DAILY_REQUEST_LIMIT: '5' });
+  const upstream = installUpstreamMocks(t, { forcedCount: 5 });
+
+  const response = await chatHandler(chatRequest());
+
+  assert.equal(response.status, 200);
+  assert.equal(upstream.geminiBodies.length, 1);
+});
+
+test('AI chat denies a valid counter above the daily budget with zero Gemini calls', async (t) => {
+  setChatEnv(t, { ...ENABLED_CHAT_ENV, CHAT_DAILY_REQUEST_LIMIT: '5' });
+  const upstream = installUpstreamMocks(t, { forcedCount: 6 });
+
+  const response = await chatHandler(chatRequest());
+
+  assert.equal(response.status, 503);
+  assert.equal(upstream.geminiBodies.length, 0);
+});
+
+test('AI chat sends the Gemini key in a request header, never in the URL', async (t) => {
+  setChatEnv(t, ENABLED_CHAT_ENV);
+  const upstream = installUpstreamMocks(t);
+
+  const response = await chatHandler(chatRequest());
+
+  assert.equal(response.status, 200);
+  const [geminiRequest] = upstream.geminiRequests;
+  // Boolean assertions so a failure never prints the key or the URL.
+  assert.equal(new URL(geminiRequest.url).search, '');
+  assert.equal(geminiRequest.headers['x-goog-api-key'] === ENABLED_CHAT_ENV.GEMINI_API_KEY, true);
+});
+
+test('critical failure logs never include the API key or the request URL', async (t) => {
+  setChatEnv(t, ENABLED_CHAT_ENV);
+  installUpstreamMocks(t, {
+    geminiError: new TypeError(
+      'fetch failed: https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AIzaServerKey',
+    ),
+  });
+  const log = t.mock.method(console, 'error', () => {});
+
+  const response = await chatHandler(chatRequest());
+
+  assert.equal(response.status, 500);
+  assert.deepEqual(await response.json(), { error: 'Infrastructure Error' });
+  // Boolean assertions so a failure never prints the key or the URL.
+  const logged = log.mock.calls.flatMap((call) => call.arguments.map(String)).join('\n');
+  assert.equal(log.mock.callCount(), 1);
+  assert.equal(logged.includes('AIzaServerKey'), false);
+  assert.equal(logged.includes('generativelanguage'), false);
+});
+
+test('upstream error logs record the status only, not the provider response body', async (t) => {
+  setChatEnv(t, ENABLED_CHAT_ENV);
+  installUpstreamMocks(t, {
+    gemini: {
+      status: 400,
+      json: async () => ({}),
+      text: async () => 'invalid key AIzaServerKey echoed back',
+    },
+  });
+  const log = t.mock.method(console, 'error', () => {});
+
+  const response = await chatHandler(chatRequest());
+
+  assert.equal(response.status, 502);
+  // Boolean assertions so a failure never prints the key.
+  const logged = log.mock.calls.flatMap((call) => call.arguments.map(String)).join('\n');
+  assert.equal(logged.includes('400'), true);
+  assert.equal(logged.includes('AIzaServerKey'), false);
 });
