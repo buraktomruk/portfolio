@@ -81,7 +81,8 @@ const AIChatWidget = () => {
       setMessages(prev => [...prev, { text: response, sender: 'ai' }]);
     } catch (err) {
       setIsTyping(false);
-      setMessages(prev => [...prev, { text: t('chat.offline'), sender: 'ai' }]);
+      const fallbackKey = err?.unavailable ? 'chat.unavailable' : 'chat.offline';
+      setMessages(prev => [...prev, { text: t(fallbackKey), sender: 'ai' }]);
     }
   }, [input, isTyping, t]);
 
