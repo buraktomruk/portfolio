@@ -32,7 +32,10 @@ export const generateGeminiResponse = async (prompt) => {
     });
 
     if (!response.ok) {
-      throw new Error(`AI Gateway Status: ${response.status}`);
+      const error = new Error(`AI Gateway Status: ${response.status}`);
+      // 503 means chat is switched off or its budget is exhausted, not a transient failure.
+      error.unavailable = response.status === 503;
+      throw error;
     }
 
     const data = await response.json();

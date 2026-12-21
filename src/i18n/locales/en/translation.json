@@ -74,7 +74,8 @@
     "send": "Send message",
     "input_label": "Chat message",
     "session_limit": "Session limit reached. Please try again later.",
-    "offline": "The AI gateway is briefly offline. Please try again soon."
+    "offline": "The AI gateway is briefly offline. Please try again soon.",
+    "unavailable": "AI chat is unavailable right now. Please reach out via the email or LinkedIn links on this page."
   },
   "projects": {
     "title": "Selected Projects",

@@ -74,7 +74,8 @@
     "send": "Nachricht senden",
     "input_label": "Chatnachricht",
     "session_limit": "Sitzungslimit erreicht. Bitte versuchen Sie es später erneut.",
-    "offline": "Das KI-Gateway ist kurzzeitig nicht erreichbar. Bitte versuchen Sie es später erneut."
+    "offline": "Das KI-Gateway ist kurzzeitig nicht erreichbar. Bitte versuchen Sie es später erneut.",
+    "unavailable": "Der KI-Chat ist derzeit nicht verfügbar. Bitte nutzen Sie die E-Mail- oder LinkedIn-Links auf dieser Seite."
   },
   "projects": {
     "title": "Ausgewählte Projekte",
