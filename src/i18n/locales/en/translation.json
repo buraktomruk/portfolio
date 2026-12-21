@@ -86,6 +86,7 @@
     "ctaLiveApp": "Open live app",
     "ctaApp": "Open app",
     "ctaPreview": "View preview",
+    "ctaProductPage": "See how it works",
     "moreWorkTitle": "Also building",
     "statusLabels": {
       "publicWebMvp": "Public web MVP",
@@ -93,7 +94,7 @@
       "privateBeta": "Private beta",
       "webMvp": "Web MVP",
       "preBeta": "Pre-beta",
-      "privateBuild": "Private build"
+      "chromeExtension": "Chrome extension"
     },
     "caseStudies": {
       "magnetmiles": {
@@ -144,7 +145,7 @@
           "Huntr migration",
           "IndexedDB"
         ],
-        "readinessNote": "Chrome extension · no public demo"
+        "readinessNote": "Free · works without an account"
       }
     },
     "githubSignalTitle": "Engineering Activity",
