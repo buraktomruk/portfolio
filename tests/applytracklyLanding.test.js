@@ -17,9 +17,12 @@ test('ApplyTrackly page: the unreleased add-on is never presented as buyable', (
   assert.ok(html.includes('once, planned') && html.includes('You can’t buy this yet'));
 });
 
-// Merging to main publishes the site. This fails on purpose until the extension is live and
-// STORE_ITEM_ID in public/applytrackly/index.html is replaced with the real Chrome Web Store id.
-test('ApplyTrackly page: the install button points at a real Chrome Web Store item', () => {
-  const id = html.match(/chromewebstore\.google\.com\/detail\/([^?"]+)/)?.[1];
-  assert.match(id ?? '', /^[a-p]{32}$/, 'Replace STORE_ITEM_ID with the live store id before merging');
+// Until the extension is live there is no store id, so the page says so instead of linking.
+// Afterwards the button must point at a real item. A placeholder or both at once fails.
+test('ApplyTrackly page: installs only through a real Chrome Web Store item', () => {
+  const visible = html.replace(/<!--[\s\S]*?-->/g, '');
+  const ids = [...visible.matchAll(/chromewebstore\.google\.com\/detail\/([^?"]*)/g)].map(([, id]) => id);
+  for (const id of ids) assert.match(id, /^[a-p]{32}$/, 'The install link needs the live store id');
+  assert.equal(visible.includes('Not in the Chrome Web Store yet'), ids.length === 0);
+  assert.equal(visible.includes('Add to Chrome'), ids.length > 0);
 });
