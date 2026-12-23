@@ -145,7 +145,7 @@
           "Huntr migration",
           "IndexedDB"
         ],
-        "readinessNote": "Free · works without an account"
+        "readinessNote": "Free · not in the Chrome Web Store yet"
       }
     },
     "githubSignalTitle": "Engineering Activity",

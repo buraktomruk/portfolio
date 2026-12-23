@@ -13,8 +13,10 @@ test('ApplyTrackly page: metadata, sitemap and local files are in place', () => 
   assert.doesNotThrow(() => JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]));
 });
 
-test('ApplyTrackly page: the unreleased add-on is never presented as buyable', () => {
-  assert.ok(html.includes('once, planned') && html.includes('You can’t buy this yet'));
+test('ApplyTrackly page: offers only the free extension, with no paid plan or competitor pricing', () => {
+  const visible = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<style>[\s\S]*?<\/style>/, '');
+  assert.ok(visible.includes('<p class="price">€0</p>'));
+  assert.doesNotMatch(visible, /14[.,]99|add-on|[$£]\s?\d|€\s?[1-9]|free plan/i);
 });
 
 // Until the extension is live there is no store id, so the page says so instead of linking.
