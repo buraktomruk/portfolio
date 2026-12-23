@@ -16,7 +16,6 @@ export const generateGeminiResponse = async (prompt) => {
   if (chatCache.has(cacheKey)) {
     const { value, expiry } = chatCache.get(cacheKey);
     if (Date.now() < expiry) {
-      console.log("[AIProduct Cache] Hit for query: ", prompt.substring(0, 15));
       return value;
     }
     chatCache.delete(cacheKey);

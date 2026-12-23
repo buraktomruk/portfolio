@@ -22,8 +22,12 @@ test('legal pages: production builds nothing without explicit approval', () => {
   assert.throws(() => resolveLegal({ CONTEXT: 'production', LEGAL_PRIVACY_PUBLISH: 'true' }), /needs LEGAL_PUBLISH/);
 });
 
-test('legal pages: previews and local builds never read the operator details', () => {
-  for (const CONTEXT of [undefined, 'deploy-preview', 'branch-deploy', 'dev']) {
+test('legal pages: a build outside Netlify creates nothing', () => {
+  assert.deepEqual(resolveLegal({ ...LIVE, CONTEXT: undefined }), { impressum: false, privacy: false, live: false, operator: null });
+});
+
+test('legal pages: previews never read the operator details', () => {
+  for (const CONTEXT of ['deploy-preview', 'branch-deploy', 'dev']) {
     const legal = resolveLegal({ ...LIVE, CONTEXT, LEGAL_PRIVACY_PUBLISH: 'true' });
     const html = renderImpressum(legal) + renderPrivacy(legal, {});
     assert.equal(legal.live, false);
@@ -50,7 +54,7 @@ test('legal pages: live output escapes values and the privacy notice needs its o
 });
 
 test('legal pages: the privacy notice follows the build configuration', () => {
-  const legal = resolveLegal({});
+  const legal = resolveLegal({ CONTEXT: 'deploy-preview' });
   const off = renderPrivacy(legal, {});
   assert.ok(off.includes('switched off') && !off.includes('Sentry'));
   const on = renderPrivacy(legal, { AI_CHAT_ENABLED: 'true', SENTRY_DSN: 'https://key@example.invalid/1' });

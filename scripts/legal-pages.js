@@ -3,7 +3,8 @@
 //
 // Production (Netlify CONTEXT=production): nothing is built unless LEGAL_PUBLISH=true
 // (plus LEGAL_PRIVACY_PUBLISH=true for the privacy notice). Missing details fail the build.
-// Every other context: placeholder pages; the operator variables are never read.
+// Netlify previews and branch deploys: placeholders; operator variables are never read.
+// Anything else, such as a local build that could be deployed by hand: nothing.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -23,13 +24,18 @@ const PLACEHOLDER = {
   email: '[Monitored contact email]',
 };
 
+const PREVIEW_CONTEXTS = ['deploy-preview', 'branch-deploy', 'dev'];
+
 export const FOOTER_MARKER = '<!-- legal-links -->';
 
 const isOn = (value) => typeof value === 'string' && value.trim().toLowerCase() === 'true';
 
 export function resolveLegal(env = process.env) {
-  if (env.CONTEXT !== 'production') {
+  if (PREVIEW_CONTEXTS.includes(env.CONTEXT)) {
     return { impressum: true, privacy: true, live: false, operator: PLACEHOLDER };
+  }
+  if (env.CONTEXT !== 'production') {
+    return { impressum: false, privacy: false, live: false, operator: null };
   }
   if (!isOn(env.LEGAL_PUBLISH)) {
     if (isOn(env.LEGAL_PRIVACY_PUBLISH)) throw new Error('LEGAL_PRIVACY_PUBLISH needs LEGAL_PUBLISH=true');

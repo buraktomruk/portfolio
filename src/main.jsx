@@ -18,6 +18,12 @@ Sentry.init({
   dsn: frontendSentryDsn,
   tracesSampleRate: 0.1,
   enabled: Boolean(frontendSentryDsn),
+  // Errors only: no page-load session pings, and console text (which may quote
+  // a visitor) is not attached to reports.
+  integrations: (defaults) => [
+    ...defaults.filter(({ name }) => !['BrowserSession', 'Breadcrumbs'].includes(name)),
+    Sentry.breadcrumbsIntegration({ console: false }),
+  ],
 });
 
 ReactDOM.createRoot(document.getElementById('root')).render(
