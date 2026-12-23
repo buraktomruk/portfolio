@@ -59,9 +59,10 @@ export const secondaryWorkItems = [
     id: "applytrackly",
     caseStudyUrl: PRODUCT_CASE_STUDY_BASE_URL + "applytrackly.md",
     title: "ApplyTrackly",
-    statusKey: "privateBuild",
+    statusKey: "chromeExtension",
+    ctaKey: "projects.ctaProductPage",
     accent: "indigo",
-    demoUrl: null,
+    demoUrl: "https://buraktomruk.com/applytrackly/",
     repoUrl: null,
   },
   {

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ApplyTrackly: job application tracker for Chrome, no account</title>
+<meta name="description" content="Free Chrome extension that saves job postings to a private board in your browser. No account, no job limit. Imports your Huntr export, history included.">
+<link rel="canonical" href="https://buraktomruk.com/applytrackly/">
+<link rel="icon" type="image/png" href="/applytrackly/icon.png">
+<link rel="preload" href="/applytrackly/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Track every job application. No account needed.">
+<meta property="og:description" content="A free Chrome extension that keeps your job search on a private board in your browser.">
+<meta property="og:url" content="https://buraktomruk.com/applytrackly/">
+<meta property="og:image" content="https://buraktomruk.com/applytrackly/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ApplyTrackly filling in a job's details from a careers page">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ApplyTrackly","applicationCategory":"BrowserApplication","operatingSystem":"Chrome 120 or later on desktop","url":"https://buraktomruk.com/applytrackly/","description":"Chrome extension that saves job postings and tracks applications on a private board stored in the browser.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
+</script>
+<style>
+@font-face{font-family:"Instrument Sans";src:url(/applytrackly/instrument-sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--bg:#fff;--soft:#f6f5fa;--fg:#1c1c22;--muted:#5d5d69;--line:#e2e1ea;--accent:#5b3fe0;--link:#5b3fe0}
+@media (prefers-color-scheme:dark){:root{--bg:#141418;--soft:#1c1c22;--fg:#ececf2;--muted:#a9a9b6;--line:#33333d;--link:#ab9dff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 "Instrument Sans",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+a{color:var(--link)}
+header .wrap{display:flex;align-items:center;gap:10px;min-height:64px;font-weight:700}
+header img{width:28px;height:28px}
+header nav{margin-left:auto;display:flex;gap:4px;font-weight:500}
+header nav a{color:var(--fg);text-decoration:none;padding:10px}
+h1,h2,h3{line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(2.1rem,6vw,3.5rem);margin:0;max-width:21ch}
+h2{font-size:clamp(1.5rem,3.5vw,2.1rem);margin:0 0 12px}
+h3{font-size:1.15rem;margin:0 0 4px;letter-spacing:-.01em}
+p{margin:0 0 14px;max-width:64ch}
+.lead{font-size:clamp(1.08rem,2.4vw,1.28rem);color:var(--muted);margin:16px 0 22px;max-width:54ch}
+.muted{color:var(--muted)}
+.hero{padding-block:36px 56px}
+.cta{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:10px;background:var(--accent);color:#fff;font-weight:600;text-decoration:none}
+.soon{display:inline-block;padding:12px 18px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-weight:600;margin:0}
+.cta:hover{background:#4a30c4}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--link);outline-offset:3px;border-radius:4px}
+.under{font-size:.95rem;color:var(--muted);margin:12px 0 0}
+.shot{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.hero .shot{margin-top:34px}
+section{padding:56px 0;border-top:1px solid var(--line)}
+.split{display:grid;gap:28px;align-items:center}
+@media (min-width:860px){.split{grid-template-columns:1fr 1fr;gap:64px}}
+ol,ul{padding-left:1.25em;margin:0 0 14px;max-width:64ch}
+li{margin:6px 0}
+.price{font-size:2rem;font-weight:700;letter-spacing:-.02em;margin:0 0 6px;font-variant-numeric:tabular-nums}
+.price small{font-size:1rem;font-weight:500;color:var(--muted);letter-spacing:0}
+details{border-bottom:1px solid var(--line);max-width:760px}
+summary{cursor:pointer;padding:14px 0;font-weight:600}
+details p{padding-bottom:4px}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:.95rem}
+footer a{display:inline-block;padding:8px 14px 8px 0}
+@media (max-width:359px){header nav a:first-child{display:none}}
+@media (max-width:480px){.cta{width:100%;justify-content:center}header nav a{padding:10px 5px;white-space:nowrap;font-size:.95rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><img src="/applytrackly/icon.png" alt="" width="28" height="28">ApplyTrackly<nav aria-label="Page"><a href="#huntr">From Huntr</a><a href="#pricing">Pricing</a></nav></div></header>
+<main>
+<div class="wrap hero">
+<h1>Track every job application. No account needed.</h1>
+<p class="lead">ApplyTrackly is a Chrome extension that copies the job you’re viewing onto a private board. Everything stays in your browser, and there is no job limit.</p>
+<!-- Once the item is live, replace this paragraph with:
+<a class="cta" href="https://chromewebstore.google.com/detail/ITEM_ID?utm_source=landing&amp;utm_medium=web">Add to Chrome, free</a> -->
+<p class="soon">Not in the Chrome Web Store yet. It will be free.</p>
+<p class="under">For Chrome on a computer. Reads LinkedIn, Greenhouse, Lever, Ashby, Workday, Personio and many company career pages.</p>
+<img class="shot" src="/applytrackly/capture.webp" width="1184" height="638" fetchpriority="high" alt="ApplyTrackly open on a careers page, with the job title, company, location and salary already filled in">
+</div>
+
+<section><div class="wrap split">
+<div><h2>The posting disappears. Your copy doesn’t.</h2>
+<p>Companies often take a job ad down before the interview. ApplyTrackly keeps the full description next to your notes, the CV version you used and the date of every step.</p>
+<p>Applications with no answer after 14 days get their own view, so you know when to follow up.</p></div>
+<img class="shot" src="/applytrackly/details.webp" width="672" height="638" loading="lazy" alt="An application with notes, CV version and the saved job description">
+</div></section>
+
+<section><div class="wrap split">
+<div><h2>See which job sites get you interviews</h2>
+<p>Compare how many applications from each site led to an interview, and spend your time where it works.</p></div>
+<img class="shot" src="/applytrackly/stats.webp" width="560" height="530" loading="lazy" alt="Application stats with interview rate for each job source, using sample data">
+</div></section>
+
+<section id="huntr"><div class="wrap split">
+<div><h2>Move from Huntr without starting over</h2>
+<ol>
+<li>In Huntr, open your account settings and choose <strong>Download my data</strong>. You get a ZIP file.</li>
+<li>In ApplyTrackly, open <strong>Import / Export</strong> and drop the ZIP in.</li>
+<li>Check the preview, then import. Nothing is saved before you confirm.</li>
+</ol>
+<p>Jobs, descriptions, stages, dates and notes come across. Contacts and your Huntr profile are never opened. Importing the same file twice adds no copies.</p>
+<p class="muted">ApplyTrackly is not affiliated with Huntr.</p></div>
+<img class="shot" src="/applytrackly/huntr-import.webp" width="560" height="530" loading="lazy" alt="Import preview showing 101 records found in a sample Huntr export">
+</div></section>
+
+<section id="pricing"><div class="wrap">
+<h2>Pricing</h2>
+<h3>ApplyTrackly</h3><p class="price">€0</p>
+<ul><li>Unlimited applications</li><li>Saving from job sites, board, notes, reminders and stats</li><li>Huntr and spreadsheet import</li><li>JSON backup and CSV export</li></ul>
+</div></section>
+
+<section><div class="wrap">
+<h2>Questions</h2>
+<details><summary>Where is my data?</summary><p>In your Chrome profile on your computer. There is no account, no analytics and no server that receives your jobs. The <a href="https://applytrackly-privacy.netlify.app/">privacy policy</a> lists exactly what is stored.</p></details>
+<details><summary>Can the extension see my browsing?</summary><p>No. It reads a page only when you click its icon there, and only after you have agreed to that once.</p></details>
+<details><summary>What if I uninstall it or change computer?</summary><p>Uninstalling deletes your board, so export a JSON backup first. You can restore that file on any computer.</p></details>
+<details><summary>Can I export a list of my applications?</summary><p>Yes, as a CSV file that opens in Excel or Google Sheets. That is handy if you have to document your applications.</p></details>
+<details><summary>Which languages does it support?</summary><p>The interface is in English. It saves postings in any language.</p></details>
+</div></section>
+</main>
+<footer><div class="wrap">Made by <a href="/">Burak Tomruk</a><a href="mailto:burak.tomruk95@gmail.com">Contact</a><a href="https://applytrackly-privacy.netlify.app/">Extension privacy policy</a><!-- legal-links --><br>Screenshots show the real extension with made-up jobs.</div></footer>
+</body>
+</html>

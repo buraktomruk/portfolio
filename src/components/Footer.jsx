@@ -26,6 +26,12 @@ const Footer = () => {
           <p className="text-slate-500 dark:text-slate-400 text-sm">
             © {currentYear} {t('footer.all_rights_reserved')}
           </p>
+          {__LEGAL_IMPRESSUM__ && (
+            <a href="/impressum/" className="inline-block py-2 mr-4 text-sm underline text-slate-500 dark:text-slate-400">Impressum</a>
+          )}
+          {__LEGAL_PRIVACY__ && (
+            <a href="/privacy/" className="inline-block py-2 text-sm underline text-slate-500 dark:text-slate-400">{t('footer.website_privacy')}</a>
+          )}
         </div>
         
         <div className="flex gap-6">

@@ -60,6 +60,7 @@
     "thesis": "Masterarbeit lesen"
   },
   "footer": {
+    "website_privacy": "Datenschutz (Website)",
     "all_rights_reserved": "Alle Rechte vorbehalten."
   },
   "a11y": {
@@ -86,6 +87,7 @@
     "ctaLiveApp": "Live-App öffnen",
     "ctaApp": "App öffnen",
     "ctaPreview": "Vorschau ansehen",
+    "ctaProductPage": "So funktioniert es",
     "moreWorkTitle": "Ebenfalls in Arbeit",
     "statusLabels": {
       "publicWebMvp": "Öffentliches Web-MVP",
@@ -93,7 +95,7 @@
       "privateBeta": "Private Beta",
       "webMvp": "Web-MVP",
       "preBeta": "Pre-Beta",
-      "privateBuild": "Privater Build"
+      "chromeExtension": "Chrome-Erweiterung"
     },
     "caseStudies": {
       "magnetmiles": {
@@ -144,7 +146,7 @@
           "Huntr-Migration",
           "IndexedDB"
         ],
-        "readinessNote": "Chrome-Erweiterung · keine öffentliche Demo"
+        "readinessNote": "Kostenlos · noch nicht im Chrome Web Store"
       }
     },
     "githubSignalTitle": "Entwicklungsaktivität",

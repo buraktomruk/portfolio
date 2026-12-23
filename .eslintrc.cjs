@@ -22,6 +22,10 @@ module.exports = {
       version: "detect",
     },
   },
+  globals: {
+    __LEGAL_IMPRESSUM__: "readonly",
+    __LEGAL_PRIVACY__: "readonly",
+  },
   ignorePatterns: ["dist", "node_modules"],
   rules: {
     "react/react-in-jsx-scope": "off",
