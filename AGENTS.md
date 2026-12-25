@@ -20,3 +20,14 @@
 - Read `README.md` when present; current source and release scripts take precedence over stale examples. Preserve stricter rules.
 - Canonical check entry point: `npm test; npm run lint; npm run build; production audit per .github/workflows/release-checks.yml`. Inspect actual scripts and workflow before execution; do not invoke publishing/live operations as a test.
 - Record acceptance criteria, exact candidate SHA, independent review, test evidence, deployment impact and remaining owner blockers in the PR.
+
+## Security standard
+
+Permanent and risk-based. Canonical text: `SECURITY_STANDARD.md` in `buraktomruk/portfolio-release-management`. Stricter project rules take precedence.
+
+- Never hardcode credentials, log sensitive data, or treat a client-side check as authorization. Private data is deny-by-default and isolated per account.
+- Docs or cosmetic changes: lightweight checks. Code: secret scan, relevant static analysis, dependency audit when dependencies change, focused regression tests.
+- Authentication, authorization, payments, personal data, database, sync or security configuration: also a focused security review, an independent reviewer (different model where practical), negative authorization, account isolation and failure-recovery tests, exact-SHA evidence. Two AI approvals alone do not establish security.
+- Release: exact candidate, no confirmed blocking finding, rollback ready; afterwards confirm the production version and smoke test. Never report an unrun check as passed.
+- Confirmed credential or cross-account exposure: stop the release, keep sanitized evidence, never print secrets, get approval before disruptive actions.
+- No additional spending without explicit approval.
